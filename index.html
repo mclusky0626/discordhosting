@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>디스코드 봇 무료 호스팅 가이드</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Calm Harmony -->
+    <!-- Application Structure Plan: The application is structured as a guided journey. It starts with a high-level "Quick Selector" wizard to immediately provide a personalized recommendation, catering to users who want a fast answer. This flows into a detailed "Hosting Options" section with cards for deeper analysis. Finally, an interactive "Comparison Chart" allows users to visually compare services based on criteria they care about. This top-down approach (recommendation -> details -> comparison) provides multiple engagement levels, enhancing usability by catering to different user needs and preventing information overload. -->
+    <!-- Visualization & Content Choices: 
+        1. Quick Selector (Wizard): Report Info -> User's hosting needs (uptime, complexity). Goal -> Guide. Viz/Presentation -> Interactive HTML form (radio buttons). Interaction -> User selections dynamically update a recommendation text box. Justification -> Personalizes the experience and simplifies decision-making. Method -> Vanilla JS.
+        2. Hosting Service Details: Report Info -> Specific free hosting providers. Goal -> Inform. Viz/Presentation -> Tailwind CSS cards with structured text (pros/cons). Interaction -> Static display for clarity. Justification -> Cards are an easily digestible format for presenting distinct options. Method -> HTML/Tailwind CSS.
+        3. Feature Comparison Chart: Report Info -> Comparative metrics of hosting services (e.g., ease of use, performance). Goal -> Compare. Viz/Presentation -> Bar chart. Interaction -> A dropdown allows users to change the data displayed on the chart (e.g., switch from comparing 'Performance' to 'Ease of Use'). Justification -> An interactive chart is more engaging than a static table and allows users to focus on what matters to them. Library -> Chart.js (Canvas).
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #FDFBF8;
+            color: #3f3f46;
+        }
+        .calm-shadow {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 400px;
+            max-height: 50vh;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 450px;
+            }
+        }
+        .btn-primary {
+            background-color: #2563eb;
+            color: white;
+            transition: background-color 0.3s;
+        }
+        .btn-primary:hover {
+            background-color: #1d4ed8;
+        }
+        .highlight-card {
+            border: 2px solid #2563eb;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.2), 0 4px 6px -2px rgba(37, 99, 235, 0.1);
+        }
+        .card {
+            transition: all 0.3s ease-in-out;
+        }
+    </style>
+</head>
+<body>
+    <div class="container mx-auto p-4 md:p-8 max-w-7xl">
+        <header class="text-center mb-12">
+            <h1 class="text-4xl md:text-5xl font-bold text-gray-800 mb-4">디스코드 봇 무료 호스팅 완벽 가이드</h1>
+            <p class="text-lg text-gray-600">내 봇에게 딱 맞는 무료 호스팅 서비스를 찾아보세요.</p>
+        </header>
+
+        <main>
+            <section id="selector" class="mb-16 bg-white p-8 rounded-xl calm-shadow">
+                <h2 class="text-2xl font-bold text-center mb-2">🚀 빠른 추천기</h2>
+                <p class="text-center text-gray-600 mb-8">몇 가지 질문에 답하고 내 봇에 가장 적합한 호스팅을 추천받으세요.</p>
+                <div class="grid md:grid-cols-3 gap-8 mb-8" id="wizard-questions">
+                    <div class="flex flex-col">
+                        <label class="font-semibold mb-2 text-gray-700">1. 봇이 24시간 내내 작동해야 하나요?</label>
+                        <div>
+                            <input type="radio" id="uptime-yes" name="uptime" value="yes" class="mr-2">
+                            <label for="uptime-yes">네, 필수입니다.</label>
+                        </div>
+                        <div>
+                            <input type="radio" id="uptime-no" name="uptime" value="no" class="mr-2">
+                            <label for="uptime-no">아니오, 가끔 꺼져도 괜찮아요.</label>
+                        </div>
+                    </div>
+                    <div class="flex flex-col">
+                        <label class="font-semibold mb-2 text-gray-700">2. 봇이 복잡한가요? (예: DB 사용, 많은 연산)</label>
+                        <div>
+                            <input type="radio" id="complexity-yes" name="complexity" value="yes" class="mr-2">
+                            <label for="complexity-yes">네, 비교적 복잡해요.</label>
+                        </div>
+                        <div>
+                            <input type="radio" id="complexity-no" name="complexity" value="no" class="mr-2">
+                            <label for="complexity-no">아니오, 간단한 기능만 있어요.</label>
+                        </div>
+                    </div>
+                    <div class="flex flex-col">
+                         <label class="font-semibold mb-2 text-gray-700">3. 설정 과정이 쉬웠으면 좋겠나요?</label>
+                        <div>
+                            <input type="radio" id="ease-yes" name="ease" value="yes" class="mr-2">
+                            <label for="ease-yes">네, 초보자도 쉽게 할 수 있으면 좋겠어요.</label>
+                        </div>
+                        <div>
+                            <input type="radio" id="ease-no" name="ease" value="no" class="mr-2">
+                            <label for="ease-no">아니오, 터미널/CLI 사용에 익숙해요.</label>
+                        </div>
+                    </div>
+                </div>
+                <div id="recommendation" class="text-center bg-blue-50 p-6 rounded-lg border-l-4 border-blue-500">
+                    <p class="font-semibold text-blue-800">질문에 답변하시면 여기에 맞춤 추천이 표시됩니다.</p>
+                </div>
+            </section>
+
+            <section id="options" class="mb-16">
+                 <div class="text-center mb-12">
+                    <h2 class="text-3xl font-bold mb-2">주요 무료 호스팅 옵션</h2>
+                    <p class="text-gray-600">각 서비스의 특징과 장단점을 자세히 살펴보세요.</p>
+                </div>
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8" id="hosting-cards-container">
+                </div>
+            </section>
+            
+            <section id="comparison" class="mb-16">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl font-bold mb-2">한눈에 보는 성능 비교</h2>
+                    <p class="text-gray-600">궁금한 기준을 선택해 각 호스팅 서비스의 점수를 비교해보세요.</p>
+                </div>
+                <div class="bg-white p-6 md:p-8 rounded-xl calm-shadow">
+                    <div class="flex justify-center mb-6">
+                        <select id="chart-metric-selector" class="border rounded-lg p-2 bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="easeOfUse">설정 편의성</option>
+                            <option value="performance">성능</option>
+                            <option value="stability">안정성 (Uptime)</option>
+                            <option value="freeTier">무료 등급 활용도</option>
+                        </select>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="hosting-comparison-chart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <section id="considerations">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl font-bold mb-2">호스팅 선택 전 고려사항</h2>
+                    <p class="text-gray-600">무료 호스팅의 특징을 이해하고 현명하게 선택하세요.</p>
+                </div>
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div class="bg-white p-6 rounded-lg calm-shadow">
+                        <h3 class="font-bold text-xl mb-3">💤 슬립(Sleep) 모드</h3>
+                        <p class="text-gray-700">대부분의 무료 호스팅은 일정 시간 동안 요청이 없으면 봇을 잠시 '재웁니다'. 이 경우 첫 요청에 대한 응답이 몇 초 정도 늦어질 수 있습니다. 24시간 항상 즉각적인 반응이 필요한 봇이라면 이 점을 반드시 고려해야 합니다.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg calm-shadow">
+                        <h3 class="font-bold text-xl mb-3">⚙️ 리소스 제한</h3>
+                        <p class="text-gray-700">무료 플랜은 CPU, RAM, 저장 공간 등 사용 가능한 리소스에 제한이 있습니다. 간단한 봇은 문제없지만, 이미지 처리나 복잡한 계산을 수행하는 봇이라면 리소스 부족으로 제대로 작동하지 않을 수 있습니다.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg calm-shadow">
+                        <h3 class="font-bold text-xl mb-3">🔑 데이터베이스</h3>
+                        <p class="text-gray-700">사용자 정보, 서버 설정 등을 저장해야 한다면 데이터베이스가 필요합니다. 일부 호스팅은 내장된 무료 데이터베이스를 제공하지만, 그렇지 않은 경우 MongoDB Atlas나 Supabase 같은 별도의 무료 DB 서비스를 연결해야 합니다.</p>
+                    </div>
+                     <div class="bg-white p-6 rounded-lg calm-shadow">
+                        <h3 class="font-bold text-xl mb-3">🔄 지속적인 유지보수</h3>
+                        <p class="text-gray-700">무료 호스팅은 예고 없이 정책이 변경되거나 서비스가 중단될 수 있습니다. 또한, 보안 업데이트나 라이브러리 버전 관리 등은 직접 챙겨야 합니다. 장기적으로 안정적인 운영을 원한다면 유료 호스팅도 고려해볼 가치가 있습니다.</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+        
+        <footer class="text-center mt-16 pt-8 border-t">
+            <p class="text-gray-500">이 가이드는 정보 제공을 목적으로 하며, 각 호스팅 서비스의 정책은 변경될 수 있습니다.</p>
+        </footer>
+    </div>
+
+    <script>
+        const hostingData = [
+            {
+                id: 'replit',
+                name: 'Replit',
+                description: '웹 기반 IDE로, 코딩부터 배포까지 한 번에 해결할 수 있습니다. 초보자에게 가장 친숙한 옵션입니다.',
+                pros: ['매우 쉬운 설정', '웹에서 모든 작업 가능', '기본적인 DB 제공'],
+                cons: ['항상 켜두려면 추가 설정 필요', '성능 제한이 명확함', '무료 플랜은 공개 프로젝트만 가능'],
+                bestFor: '처음 봇을 만들거나, 간단한 기능의 봇을 빠르게 테스트하고 싶을 때',
+                scores: { easeOfUse: 10, performance: 6, stability: 7, freeTier: 8 }
+            },
+            {
+                id: 'render',
+                name: 'Render',
+                description: 'GitHub 연동을 통한 자동 배포 기능이 강력한 PaaS입니다. 약간의 설정 지식이 필요합니다.',
+                pros: ['GitHub 자동 배포', '무료 PostgreSQL DB 제공', '비교적 안정적인 성능'],
+                cons: ['30분 미사용 시 슬립 모드', '무료 플랜은 속도가 느릴 수 있음', '설정이 Replit보다 복잡함'],
+                bestFor: 'GitHub를 사용하고, 데이터 저장이 필요한 중간 수준의 봇',
+                scores: { easeOfUse: 7, performance: 7, stability: 8, freeTier: 9 }
+            },
+            {
+                id: 'railway',
+                name: 'Railway',
+                description: '사용한 만큼만 크레딧을 차감하는 독특한 방식의 PaaS입니다. 월 $5 상당의 무료 크레딧을 제공합니다.',
+                pros: ['유연한 리소스 사용', '다양한 템플릿 지원', 'UI/UX가 직관적'],
+                cons: ['무료 크레딧 소진 시 중단', '사용량 예측이 어려울 수 있음', '초보자에게는 과금 방식이 생소함'],
+                bestFor: '사용량이 불규칙적이거나, 다양한 서비스를 함께 배포해야 할 때',
+                scores: { easeOfUse: 8, performance: 8, stability: 9, freeTier: 7 }
+            },
+            {
+                id: 'oracle-cloud',
+                name: 'Oracle Cloud (Free Tier)',
+                description: '가장 강력한 무료 플랜을 제공하는 클라우드 서비스입니다. 24/7 Always-On이 가능하지만 설정이 매우 복잡합니다.',
+                pros: ['강력한 성능의 VM 2개 제공', '24/7 Always-On 가능', '네트워크 대역폭이 넉넉함'],
+                cons: ['설정 과정이 매우 복잡함', '초보자에게는 진입장벽이 높음', '계정 생성 시 신용카드 필요'],
+                bestFor: '복잡하고 항상 켜져 있어야 하는 봇, 클라우드/서버 관리 경험이 있는 사용자',
+                scores: { easeOfUse: 3, performance: 10, stability: 10, freeTier: 10 }
+            }
+        ];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const cardsContainer = document.getElementById('hosting-cards-container');
+            hostingData.forEach(service => {
+                const card = document.createElement('div');
+                card.className = 'card bg-white p-6 rounded-xl calm-shadow flex flex-col';
+                card.id = `card-${service.id}`;
+                
+                let prosList = service.pros.map(pro => `<li class="flex items-start"><span class="text-green-500 mr-2">✓</span><span>${pro}</span></li>`).join('');
+                let consList = service.cons.map(con => `<li class="flex items-start"><span class="text-red-500 mr-2">✗</span><span>${con}</span></li>`).join('');
+
+                card.innerHTML = `
+                    <h3 class="text-2xl font-bold mb-3 text-gray-800">${service.name}</h3>
+                    <p class="text-gray-600 mb-4 flex-grow">${service.description}</p>
+                    <div class="mb-4">
+                        <h4 class="font-semibold mb-2">장점</h4>
+                        <ul class="space-y-1 text-sm text-gray-700">${prosList}</ul>
+                    </div>
+                    <div class="mb-6">
+                        <h4 class="font-semibold mb-2">단점</h4>
+                        <ul class="space-y-1 text-sm text-gray-700">${consList}</ul>
+                    </div>
+                    <div class="mt-auto bg-gray-50 p-3 rounded-lg text-center">
+                        <p class="text-sm font-semibold text-gray-800">👍 추천 대상</p>
+                        <p class="text-xs text-gray-600">${service.bestFor}</p>
+                    </div>
+                `;
+                cardsContainer.appendChild(card);
+            });
+
+            const wizardQuestions = document.getElementById('wizard-questions');
+            wizardQuestions.addEventListener('change', updateRecommendation);
+            
+            setupChart();
+        });
+        
+        function updateRecommendation() {
+            const uptime = document.querySelector('input[name="uptime"]:checked');
+            const complexity = document.querySelector('input[name="complexity"]:checked');
+            const ease = document.querySelector('input[name="ease"]:checked');
+            
+            const recommendationDiv = document.getElementById('recommendation');
+            document.querySelectorAll('.card').forEach(c => c.classList.remove('highlight-card'));
+
+            if (!uptime || !complexity || !ease) {
+                recommendationDiv.innerHTML = '<p class="font-semibold text-blue-800">질문에 답변하시면 여기에 맞춤 추천이 표시됩니다.</p>';
+                return;
+            }
+
+            let recommendedServiceId = '';
+            
+            if (uptime.value === 'yes' && complexity.value === 'yes' && ease.value === 'no') {
+                recommendedServiceId = 'oracle-cloud';
+            } else if (uptime.value === 'yes' && ease.value === 'no') {
+                recommendedServiceId = 'oracle-cloud';
+            } else if (ease.value === 'yes' && complexity.value === 'no') {
+                recommendedServiceId = 'replit';
+            } else if (complexity.value === 'yes') {
+                 recommendedServiceId = 'render';
+            } else if (uptime.value === 'no') {
+                recommendedServiceId = 'render';
+            } else {
+                recommendedServiceId = 'railway'; 
+            }
+            
+            const recommendedService = hostingData.find(s => s.id === recommendedServiceId);
+
+            recommendationDiv.innerHTML = `
+                <p class="font-bold text-xl mb-2 text-blue-900">${recommendedService.name} 서비스를 추천합니다!</p>
+                <p class="text-blue-700">${recommendedService.bestFor}</p>
+            `;
+            
+            const recommendedCard = document.getElementById(`card-${recommendedServiceId}`);
+            if(recommendedCard) {
+                recommendedCard.classList.add('highlight-card');
+                recommendedCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
+        let comparisonChart = null;
+
+        function wrapText(text, maxChars) {
+            const words = text.split(' ');
+            let lines = [];
+            let currentLine = '';
+            words.forEach(word => {
+                if ((currentLine + word).length > maxChars) {
+                    lines.push(currentLine.trim());
+                    currentLine = '';
+                }
+                currentLine += word + ' ';
+            });
+            lines.push(currentLine.trim());
+            return lines;
+        }
+        
+        function setupChart() {
+            const ctx = document.getElementById('hosting-comparison-chart').getContext('2d');
+            const selector = document.getElementById('chart-metric-selector');
+            
+            const getChartData = (metric) => {
+                return {
+                    labels: hostingData.map(d => wrapText(d.name, 16)),
+                    datasets: [{
+                        label: selector.options[selector.selectedIndex].text,
+                        data: hostingData.map(d => d.scores[metric]),
+                        backgroundColor: [
+                            'rgba(59, 130, 246, 0.6)',
+                            'rgba(16, 185, 129, 0.6)',
+                            'rgba(239, 68, 68, 0.6)',
+                            'rgba(249, 115, 22, 0.6)'
+                        ],
+                        borderColor: [
+                            'rgba(59, 130, 246, 1)',
+                            'rgba(16, 185, 129, 1)',
+                            'rgba(239, 68, 68, 1)',
+                            'rgba(249, 115, 22, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                };
+            };
+
+            comparisonChart = new Chart(ctx, {
+                type: 'bar',
+                data: getChartData(selector.value),
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 10,
+                            title: {
+                                display: true,
+                                text: '점수 (10점 만점)'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                title: function(context) {
+                                    return context[0].label.replace(/,/g, ' ');
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            selector.addEventListener('change', (e) => {
+                const newMetric = e.target.value;
+                const newData = getChartData(newMetric);
+                comparisonChart.data.datasets[0].data = newData.datasets[0].data;
+                comparisonChart.data.datasets[0].label = selector.options[selector.selectedIndex].text;
+                comparisonChart.update();
+            });
+        }
+    </script>
+</body>
+</html>
